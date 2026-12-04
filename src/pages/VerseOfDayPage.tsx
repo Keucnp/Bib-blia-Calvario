@@ -2,19 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { BookOpen, Bookmark, Calendar, Copy, Image as ImageIcon, Share2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { APP_IMAGES } from '../data/plansAndDevotionals';
-
-interface DailyVerseItem {
-  date: string;
-  theme: string;
-  translation: string;
-  translationName: string;
-  bookNr: number;
-  bookName: string;
-  chapter: number;
-  verse: number;
-  text: string;
-  reference: string;
-}
+import { DailyVerseItem, fetchVerseOfDay } from '../lib/bibleApi';
 
 export const VerseOfDayPage: React.FC = () => {
   const { settings, openBibleAt, saveHighlight, openVerseImageEditor, toast } = useApp();
@@ -26,14 +14,9 @@ export const VerseOfDayPage: React.FC = () => {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    fetch(
-      `/api/bible/verse-of-day?date=${encodeURIComponent(selectedDate)}&translation=${encodeURIComponent(
-        settings.defaultTranslation || 'livre'
-      )}`
-    )
-      .then((r) => r.json())
+    fetchVerseOfDay(selectedDate, settings.defaultTranslation || 'livre')
       .then((d) => {
-        if (active && d.text) setCurrentVerse(d as DailyVerseItem);
+        if (active && d.text) setCurrentVerse(d);
       })
       .catch(() => {})
       .finally(() => {
@@ -54,13 +37,11 @@ export const VerseOfDayPage: React.FC = () => {
     }
     Promise.all(
       dates.map((dt) =>
-        fetch(
-          `/api/bible/verse-of-day?date=${dt}&translation=${encodeURIComponent(settings.defaultTranslation || 'livre')}`
-        ).then((r) => r.json())
+        fetchVerseOfDay(dt, settings.defaultTranslation || 'livre').catch(() => null)
       )
     )
       .then((list) => {
-        setPreviousVerses(list.filter((item) => item && item.text) as DailyVerseItem[]);
+        setPreviousVerses(list.filter((item): item is DailyVerseItem => Boolean(item && item.text)));
       })
       .catch(() => {});
   }, [settings.defaultTranslation]);

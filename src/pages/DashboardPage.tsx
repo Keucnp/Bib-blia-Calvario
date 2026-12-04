@@ -17,19 +17,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { getBookByNr } from '../data/bibleCatalog';
 import { APP_IMAGES } from '../data/plansAndDevotionals';
-
-interface DailyVerseData {
-  date: string;
-  theme: string;
-  translation: string;
-  translationName: string;
-  bookNr: number;
-  bookName: string;
-  chapter: number;
-  verse: number;
-  text: string;
-  reference: string;
-}
+import { DailyVerseItem, fetchVerseOfDay } from '../lib/bibleApi';
 
 export const DashboardPage: React.FC = () => {
   const {
@@ -50,16 +38,16 @@ export const DashboardPage: React.FC = () => {
     toast,
   } = useApp();
 
-  const [dailyVerse, setDailyVerse] = useState<DailyVerseData | null>(null);
+  const [dailyVerse, setDailyVerse] = useState<DailyVerseItem | null>(null);
   const [loadingVerse, setLoadingVerse] = useState(true);
 
   useEffect(() => {
     let active = true;
     setLoadingVerse(true);
-    fetch(`/api/bible/verse-of-day?translation=${encodeURIComponent(settings.defaultTranslation || 'livre')}`)
-      .then((r) => r.json())
+    const today = new Date().toISOString().slice(0, 10);
+    fetchVerseOfDay(today, settings.defaultTranslation || 'livre')
       .then((data) => {
-        if (active && data.text) setDailyVerse(data as DailyVerseData);
+        if (active && data.text) setDailyVerse(data);
       })
       .catch(() => {
         // offline fallback handled gracefully

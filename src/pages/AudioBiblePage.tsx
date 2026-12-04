@@ -81,7 +81,7 @@ export const AudioBiblePage: React.FC = () => {
     setDuration(0);
 
     try {
-      const resp = await fetch('/api/ai/audio', {
+      const resp = await fetch('./api/ai/audio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -91,6 +91,10 @@ export const AudioBiblePage: React.FC = () => {
           voiceName,
         }),
       });
+      const ct = resp.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) {
+        throw new Error('A narração neural em áudio requer o servidor ativo (não disponível em hospedagem estática como GitHub Pages).');
+      }
       const data = await resp.json();
       if (!resp.ok || !data.audioBase64) {
         throw new Error(data.error || 'Áudio indisponível para este capítulo.');

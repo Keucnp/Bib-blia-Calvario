@@ -19,17 +19,8 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BIBLE_BOOKS, BIBLE_TRANSLATIONS, getBookByNr } from '../data/bibleCatalog';
+import { ChapterData, fetchBibleChapter } from '../lib/bibleApi';
 import { HighlightColor } from '../types/app';
-
-interface ChapterData {
-  translation: string;
-  translationName: string;
-  license: string;
-  bookNr: number;
-  bookName: string;
-  chapter: number;
-  verses: Array<{ verse: number; text: string }>;
-}
 
 const COLOR_STYLES: Record<HighlightColor, { label: string; bg: string; swatch: string }> = {
   gold: {
@@ -110,14 +101,7 @@ export const BibleReaderPage: React.FC = () => {
     setErrorMsg(null);
     setSelectedVerses([]);
 
-    fetch(
-      `/api/bible/chapter?translation=${encodeURIComponent(reading.translation)}&book=${reading.bookNr}&chapter=${reading.chapter}`
-    )
-      .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Falha ao carregar capítulo');
-        return data as ChapterData;
-      })
+    fetchBibleChapter(reading.translation, reading.bookNr, reading.chapter)
       .then((data) => {
         if (!active) return;
         setChapterData(data);

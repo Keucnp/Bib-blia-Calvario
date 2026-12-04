@@ -55,7 +55,7 @@ export const AssistantPage: React.FC = () => {
     setErrorMsg(null);
 
     try {
-      const resp = await fetch('/api/ai/assistant', {
+      const resp = await fetch('./api/ai/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -63,6 +63,10 @@ export const AssistantPage: React.FC = () => {
           contextVerse: `${currentBook.name} ${reading.chapter}`,
         }),
       });
+      const ct = resp.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) {
+        throw new Error('O Assistente Bíblico requer o servidor ativo (não disponível em hospedagem estática como GitHub Pages).');
+      }
       const data = await resp.json();
       if (!resp.ok || !data.answer) {
         throw new Error(data.error || 'Erro ao obter resposta do Assistente Bíblico.');

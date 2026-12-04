@@ -2,16 +2,7 @@ import React, { useState } from 'react';
 import { BookOpen, Bookmark, Copy, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BIBLE_TRANSLATIONS, BibleTranslationId, THEMATIC_SEARCH_TOPICS } from '../data/bibleCatalog';
-
-interface SearchResultItem {
-  bookNr: number;
-  bookName: string;
-  testament: 'AT' | 'NT';
-  chapter: number;
-  verse: number;
-  text: string;
-  reference: string;
-}
+import { SearchResultItem, searchBibleScripture } from '../lib/bibleApi';
 
 export const SearchPage: React.FC = () => {
   const { openBibleAt, saveHighlight, settings, toast } = useApp();
@@ -33,11 +24,7 @@ export const SearchPage: React.FC = () => {
     setLoading(true);
     setErrorMsg(null);
     try {
-      const resp = await fetch(
-        `/api/bible/search?q=${encodeURIComponent(clean)}&translation=${overrideTr}&testament=${overrideTestament}`
-      );
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || 'Erro ao buscar nas Escrituras.');
+      const data = await searchBibleScripture(clean, overrideTr, overrideTestament);
       setResults(data.results || []);
       setTotal(data.total ?? 0);
       setMatchType(data.matchType || 'text');

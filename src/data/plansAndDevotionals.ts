@@ -1,12 +1,12 @@
 import { DevotionalItem, ReadingPlanCatalogItem } from '../types/app';
 
 export const APP_IMAGES = {
-  heroMorning: '/src/assets/images/hero_verse_morning_1796312096458.jpg',
-  devotionalPeace: '/src/assets/images/devotional_peace_1796312096659.jpg',
-  planWisdom: '/src/assets/images/plan_wisdom_scroll_1796312097135.jpg',
-  prayerSanctuary: '/src/assets/images/prayer_sanctuary_1796312097453.jpg',
-  verseSky: '/src/assets/images/verse_art_sky_1796312097034.jpg',
-  verseForest: '/src/assets/images/verse_art_forest_1796312098551.jpg',
+  heroMorning: './src/assets/images/hero_verse_morning_1796312096458.jpg',
+  devotionalPeace: './src/assets/images/devotional_peace_1796312096659.jpg',
+  planWisdom: './src/assets/images/plan_wisdom_scroll_1796312097135.jpg',
+  prayerSanctuary: './src/assets/images/prayer_sanctuary_1796312097453.jpg',
+  verseSky: './src/assets/images/verse_art_sky_1796312097034.jpg',
+  verseForest: './src/assets/images/verse_art_forest_1796312098551.jpg',
 };
 
 export const PLAN_CATEGORIES = [
