@@ -53876,441 +53876,6 @@ var AssistantPage = () => {
 		})]
 	});
 };
-// src/pages/AudioBiblePage.tsx
-var VOICES = [
-	{
-		id: "Kore",
-		label: "Clara (Serena)"
-	},
-	{
-		id: "Charon",
-		label: "Mateus (Grave e Pausada)"
-	},
-	{
-		id: "Zephyr",
-		label: "Helena (Suave)"
-	},
-	{
-		id: "Puck",
-		label: "Lucas (Expressiva)"
-	}
-];
-var AudioBiblePage = () => {
-	const { reading, openBibleAt, toast } = useApp();
-	const [bookNr, setBookNr] = (0, import_react.useState)(reading.bookNr);
-	const [chapter, setChapter] = (0, import_react.useState)(reading.chapter);
-	const [translation, setTranslation] = (0, import_react.useState)(reading.translation);
-	const [voiceName, setVoiceName] = (0, import_react.useState)("Kore");
-	const [audioUrl, setAudioUrl] = (0, import_react.useState)(null);
-	const [loadingAudio, setLoadingAudio] = (0, import_react.useState)(false);
-	const [errorMsg, setErrorMsg] = (0, import_react.useState)(null);
-	const [isPlaying, setIsPlaying] = (0, import_react.useState)(false);
-	const [currentTime, setCurrentTime] = (0, import_react.useState)(0);
-	const [duration, setDuration] = (0, import_react.useState)(0);
-	const [playbackRate, setPlaybackRate] = (0, import_react.useState)(1);
-	const [volume, setVolume] = (0, import_react.useState)(.9);
-	const [continuousPlay, setContinuousPlay] = (0, import_react.useState)(true);
-	const [sleepMinutes, setSleepMinutes] = (0, import_react.useState)(null);
-	const [sleepRemaining, setSleepRemaining] = (0, import_react.useState)(null);
-	const audioRef = (0, import_react.useRef)(null);
-	const bookMeta = getBookByNr(bookNr);
-	(0, import_react.useEffect)(() => {
-		return () => {
-			if (audioUrl) URL.revokeObjectURL(audioUrl);
-		};
-	}, [audioUrl]);
-	(0, import_react.useEffect)(() => {
-		if (sleepMinutes === null) {
-			setSleepRemaining(null);
-			return;
-		}
-		setSleepRemaining(sleepMinutes * 60);
-		const interval = setInterval(() => {
-			setSleepRemaining((prev) => {
-				if (prev === null) return null;
-				if (prev <= 1) {
-					audioRef.current?.pause();
-					setIsPlaying(false);
-					setSleepMinutes(null);
-					toast("Temporizador concluído. Reprodução pausada.", "info");
-					return null;
-				}
-				return prev - 1;
-			});
-		}, 1e3);
-		return () => clearInterval(interval);
-	}, [sleepMinutes, toast]);
-	const loadAndPlayChapter = async (targetBook, targetChapter) => {
-		setLoadingAudio(true);
-		setErrorMsg(null);
-		setIsPlaying(false);
-		setCurrentTime(0);
-		setDuration(0);
-		try {
-			const resp = await fetch("./api/ai/audio", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					bookNr: targetBook,
-					chapter: targetChapter,
-					translation,
-					voiceName
-				})
-			});
-			if (!(resp.headers.get("content-type") || "").includes("application/json")) throw new Error("A narração neural em áudio requer o servidor ativo (não disponível em hospedagem estática como GitHub Pages).");
-			const data = await resp.json();
-			if (!resp.ok || !data.audioBase64) throw new Error(data.error || "Áudio indisponível para este capítulo.");
-			const byteChars = atob(data.audioBase64);
-			const byteNums = new Array(byteChars.length);
-			for (let i = 0; i < byteChars.length; i++) byteNums[i] = byteChars.charCodeAt(i);
-			const blob = new Blob([new Uint8Array(byteNums)], { type: data.mimeType || "audio/wav" });
-			const url = URL.createObjectURL(blob);
-			setAudioUrl((prev) => {
-				if (prev) URL.revokeObjectURL(prev);
-				return url;
-			});
-			setTimeout(() => {
-				if (audioRef.current) {
-					audioRef.current.playbackRate = playbackRate;
-					audioRef.current.volume = volume;
-					audioRef.current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
-				}
-			}, 80);
-		} catch (err) {
-			setErrorMsg(err instanceof Error ? err.message : "Erro ao gerar narração bíblica.");
-		} finally {
-			setLoadingAudio(false);
-		}
-	};
-	const togglePlay = () => {
-		if (!audioUrl) {
-			loadAndPlayChapter(bookNr, chapter);
-			return;
-		}
-		const el = audioRef.current;
-		if (!el) return;
-		if (el.paused) {
-			el.play();
-			setIsPlaying(true);
-		} else {
-			el.pause();
-			setIsPlaying(false);
-		}
-	};
-	const skipSeconds = (delta) => {
-		const el = audioRef.current;
-		if (!el) return;
-		el.currentTime = Math.max(0, Math.min(el.duration || 0, el.currentTime + delta));
-	};
-	const handleNextChapter = () => {
-		let nextB = bookNr;
-		let nextC = chapter + 1;
-		if (nextC > bookMeta.chapters) {
-			if (bookNr < 66) {
-				nextB = bookNr + 1;
-				nextC = 1;
-			} else return;
-		}
-		setBookNr(nextB);
-		setChapter(nextC);
-		loadAndPlayChapter(nextB, nextC);
-	};
-	const handlePrevChapter = () => {
-		let prevB = bookNr;
-		let prevC = chapter - 1;
-		if (prevC < 1) {
-			if (bookNr > 1) {
-				prevB = bookNr - 1;
-				prevC = getBookByNr(prevB).chapters;
-			} else return;
-		}
-		setBookNr(prevB);
-		setChapter(prevC);
-		loadAndPlayChapter(prevB, prevC);
-	};
-	const formatTime = (sec) => {
-		if (!Number.isFinite(sec) || sec <= 0) return "0:00";
-		const m = Math.floor(sec / 60);
-		const s = Math.floor(sec % 60);
-		return `${m}:${String(s).padStart(2, "0")}`;
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "max-w-3xl mx-auto space-y-6",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-				className: "text-3xl font-semibold text-slate-900 dark:text-white font-editorial",
-				children: "Bíblia em Áudio"
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "mt-1 text-sm text-slate-500 dark:text-slate-400",
-				children: "Ouça os capítulos das Escrituras com narração em português gerada sob demanda a partir do texto bíblico real."
-			})] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1",
-							children: "Livro"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-							value: bookNr,
-							onChange: (e) => {
-								setBookNr(Number(e.target.value));
-								setChapter(1);
-								setAudioUrl(null);
-							},
-							className: "w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white",
-							children: BIBLE_BOOKS.map((b) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: b.nr,
-								children: b.name
-							}, b.nr))
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1",
-							children: "Capítulo"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-							value: chapter,
-							onChange: (e) => {
-								setChapter(Number(e.target.value));
-								setAudioUrl(null);
-							},
-							className: "w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white font-tabular",
-							children: Array.from({ length: bookMeta.chapters }, (_, i) => i + 1).map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-								value: c,
-								children: ["Capítulo ", c]
-							}, c))
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1",
-							children: "Tradução"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-							value: translation,
-							onChange: (e) => {
-								setTranslation(e.target.value);
-								setAudioUrl(null);
-							},
-							className: "w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white",
-							children: BIBLE_TRANSLATIONS.map((t) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: t.id,
-								children: t.shortName
-							}, t.id))
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1",
-							children: "Voz"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-							value: voiceName,
-							onChange: (e) => {
-								setVoiceName(e.target.value);
-								setAudioUrl(null);
-							},
-							className: "w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white",
-							children: VOICES.map((v) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: v.id,
-								children: v.label
-							}, v.id))
-						})] })
-					]
-				})
-			}),
-			errorMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/30 p-4 text-sm text-red-700 dark:text-red-300",
-				children: errorMsg
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0F2342] text-white p-6 sm:p-8 space-y-6",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-between gap-4",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-4",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Headphones, { className: "w-7 h-7" })
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "text-xs text-amber-300 font-medium",
-								children: BIBLE_TRANSLATIONS.find((t) => t.id === translation)?.name
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
-								className: "text-2xl font-semibold font-editorial",
-								children: [
-									bookMeta.name,
-									" ",
-									chapter
-								]
-							})] })]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => openBibleAt(bookNr, chapter, translation),
-							className: "rounded-xl bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-medium transition-colors",
-							children: "Ler texto"
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("audio", {
-						ref: audioRef,
-						src: audioUrl || void 0,
-						onTimeUpdate: () => setCurrentTime(audioRef.current?.currentTime || 0),
-						onLoadedMetadata: () => setDuration(audioRef.current?.duration || 0),
-						onEnded: () => {
-							setIsPlaying(false);
-							if (continuousPlay) handleNextChapter();
-						}
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "range",
-							min: 0,
-							max: duration || 100,
-							value: currentTime,
-							onChange: (e) => {
-								const val = Number(e.target.value);
-								if (audioRef.current) audioRef.current.currentTime = val;
-								setCurrentTime(val);
-							},
-							disabled: !audioUrl,
-							"aria-label": "Progresso do áudio",
-							className: "w-full accent-amber-400 cursor-pointer"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex justify-between text-xs font-tabular text-slate-300",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatTime(currentTime) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatTime(duration) })]
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-center gap-4 sm:gap-6",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: handlePrevChapter,
-								title: "Capítulo anterior",
-								className: "p-3 rounded-xl bg-white/10 hover:bg-white/20 transition-colors",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SkipBack, { className: "w-5 h-5" })
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => skipSeconds(-15),
-								disabled: !audioUrl,
-								title: "Voltar 15 segundos",
-								className: "p-3 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 transition-colors",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-5 h-5" })
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: togglePlay,
-								disabled: loadingAudio,
-								className: "w-16 h-16 rounded-full bg-amber-400 hover:bg-amber-300 text-[#0F2342] flex items-center justify-center shadow-lg transition-transform active:scale-95 disabled:opacity-60",
-								"aria-label": isPlaying ? "Pausar" : "Reproduzir",
-								children: loadingAudio ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-7 h-7 animate-spin" }) : isPlaying ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pause, { className: "w-7 h-7" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-7 h-7 ml-0.5" })
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => skipSeconds(15),
-								disabled: !audioUrl,
-								title: "Avançar 15 segundos",
-								className: "p-3 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 transition-colors",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCw, { className: "w-5 h-5" })
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: handleNextChapter,
-								title: "Próximo capítulo",
-								className: "p-3 rounded-xl bg-white/10 hover:bg-white/20 transition-colors",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SkipForward, { className: "w-5 h-5" })
-							})
-						]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-slate-300 mr-1",
-									children: "Velocidade:"
-								}), [
-									.8,
-									1,
-									1.25,
-									1.5
-								].map((rate) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => {
-										setPlaybackRate(rate);
-										if (audioRef.current) audioRef.current.playbackRate = rate;
-									},
-									className: `px-2.5 py-1 rounded-lg font-tabular ${playbackRate === rate ? "bg-amber-400 text-[#0F2342] font-semibold" : "bg-white/10 text-slate-200"}`,
-									children: [rate, "x"]
-								}, rate))]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Volume2, { className: "w-4 h-4 text-slate-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "range",
-									min: 0,
-									max: 1,
-									step: .05,
-									value: volume,
-									onChange: (e) => {
-										const v = Number(e.target.value);
-										setVolume(v);
-										if (audioRef.current) audioRef.current.volume = v;
-									},
-									"aria-label": "Volume",
-									className: "w-24 accent-amber-400"
-								})]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Timer, { className: "w-4 h-4 text-slate-300" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-										value: sleepMinutes ?? "",
-										onChange: (e) => setSleepMinutes(e.target.value ? Number(e.target.value) : null),
-										className: "rounded-lg bg-white/10 border border-white/15 px-2.5 py-1 text-white",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "",
-												className: "text-slate-900",
-												children: "Temporizador: Desligado"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "5",
-												className: "text-slate-900",
-												children: "5 minutos"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "15",
-												className: "text-slate-900",
-												children: "15 minutos"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "30",
-												className: "text-slate-900",
-												children: "30 minutos"
-											})
-										]
-									}),
-									sleepRemaining !== null && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "font-tabular text-amber-300",
-										children: formatTime(sleepRemaining)
-									})
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								className: "inline-flex items-center gap-2 cursor-pointer",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "checkbox",
-									checked: continuousPlay,
-									onChange: (e) => setContinuousPlay(e.target.checked),
-									className: "accent-amber-400 rounded"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Reprodução contínua" })]
-							})
-						]
-					})
-				]
-			})
-		]
-	});
-};
 // src/lib/bibleApi.ts
 var clientChapterCache = /* @__PURE__ */ new Map();
 var clientFullBibleCache = /* @__PURE__ */ new Map();
@@ -54537,6 +54102,658 @@ async function searchBibleScripture(rawQuery, translationReq, testament) {
 		results
 	};
 }
+// src/pages/AudioBiblePage.tsx
+var VOICES = [
+	{
+		id: "Kore",
+		label: "Clara (Serena)"
+	},
+	{
+		id: "Charon",
+		label: "Mateus (Grave e Pausada)"
+	},
+	{
+		id: "Zephyr",
+		label: "Helena (Suave)"
+	},
+	{
+		id: "Puck",
+		label: "Lucas (Expressiva)"
+	}
+];
+var AudioBiblePage = () => {
+	const { reading, openBibleAt, toast } = useApp();
+	const [bookNr, setBookNr] = (0, import_react.useState)(reading.bookNr);
+	const [chapter, setChapter] = (0, import_react.useState)(reading.chapter);
+	const [translation, setTranslation] = (0, import_react.useState)(reading.translation);
+	const [voiceName, setVoiceName] = (0, import_react.useState)("Kore");
+	const [audioMode, setAudioMode] = (0, import_react.useState)("neural");
+	const [audioUrl, setAudioUrl] = (0, import_react.useState)(null);
+	const [loadingAudio, setLoadingAudio] = (0, import_react.useState)(false);
+	const [errorMsg, setErrorMsg] = (0, import_react.useState)(null);
+	const [speechVerses, setSpeechVerses] = (0, import_react.useState)([]);
+	const [speechIndex, setSpeechIndex] = (0, import_react.useState)(0);
+	const [browserVoices, setBrowserVoices] = (0, import_react.useState)([]);
+	const [selectedBrowserVoiceURI, setSelectedBrowserVoiceURI] = (0, import_react.useState)("");
+	const [isPlaying, setIsPlaying] = (0, import_react.useState)(false);
+	const [currentTime, setCurrentTime] = (0, import_react.useState)(0);
+	const [duration, setDuration] = (0, import_react.useState)(0);
+	const [playbackRate, setPlaybackRate] = (0, import_react.useState)(1);
+	const [volume, setVolume] = (0, import_react.useState)(.9);
+	const [continuousPlay, setContinuousPlay] = (0, import_react.useState)(true);
+	const [sleepMinutes, setSleepMinutes] = (0, import_react.useState)(null);
+	const [sleepRemaining, setSleepRemaining] = (0, import_react.useState)(null);
+	const audioRef = (0, import_react.useRef)(null);
+	const speechSessionRef = (0, import_react.useRef)(0);
+	const speechVersesRef = (0, import_react.useRef)([]);
+	const speechIndexRef = (0, import_react.useRef)(0);
+	const playbackRateRef = (0, import_react.useRef)(playbackRate);
+	const volumeRef = (0, import_react.useRef)(volume);
+	const continuousPlayRef = (0, import_react.useRef)(continuousPlay);
+	const bookNrRef = (0, import_react.useRef)(bookNr);
+	const chapterRef = (0, import_react.useRef)(chapter);
+	const browserVoiceRef = (0, import_react.useRef)(null);
+	const bookMeta = getBookByNr(bookNr);
+	playbackRateRef.current = playbackRate;
+	volumeRef.current = volume;
+	continuousPlayRef.current = continuousPlay;
+	bookNrRef.current = bookNr;
+	chapterRef.current = chapter;
+	const stopSpeech = () => {
+		speechSessionRef.current += 1;
+		if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+	};
+	(0, import_react.useEffect)(() => {
+		if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+		const updateVoices = () => {
+			const all = window.speechSynthesis.getVoices();
+			const pt = all.filter((v) => v.lang.toLowerCase().startsWith("pt"));
+			const list = pt.length > 0 ? pt : all;
+			setBrowserVoices(list);
+			if (list.length > 0) {
+				const preferred = list.find((v) => v.lang.toLowerCase() === "pt-br" && v.localService) || list.find((v) => v.lang.toLowerCase() === "pt-br") || list[0];
+				setSelectedBrowserVoiceURI((prev) => prev || preferred.voiceURI);
+			}
+		};
+		updateVoices();
+		window.speechSynthesis.addEventListener("voiceschanged", updateVoices);
+		return () => {
+			window.speechSynthesis.removeEventListener("voiceschanged", updateVoices);
+		};
+	}, []);
+	(0, import_react.useEffect)(() => {
+		browserVoiceRef.current = browserVoices.find((v) => v.voiceURI === selectedBrowserVoiceURI) || browserVoices[0] || null;
+	}, [browserVoices, selectedBrowserVoiceURI]);
+	(0, import_react.useEffect)(() => {
+		return () => {
+			stopSpeech();
+			if (audioUrl) URL.revokeObjectURL(audioUrl);
+		};
+	}, [audioUrl]);
+	(0, import_react.useEffect)(() => {
+		if (sleepMinutes === null) {
+			setSleepRemaining(null);
+			return;
+		}
+		setSleepRemaining(sleepMinutes * 60);
+		const interval = setInterval(() => {
+			setSleepRemaining((prev) => {
+				if (prev === null) return null;
+				if (prev <= 1) {
+					audioRef.current?.pause();
+					stopSpeech();
+					setIsPlaying(false);
+					setSleepMinutes(null);
+					toast("Temporizador concluído. Reprodução pausada.", "info");
+					return null;
+				}
+				return prev - 1;
+			});
+		}, 1e3);
+		return () => clearInterval(interval);
+	}, [sleepMinutes, toast]);
+	const speakVerseAt = (index, verses, targetBook, targetChapter, sessionId) => {
+		if (sessionId !== speechSessionRef.current) return;
+		if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+			setErrorMsg("Este navegador não suporta síntese de voz.");
+			setIsPlaying(false);
+			return;
+		}
+		if (index >= verses.length) {
+			setIsPlaying(false);
+			setSpeechIndex(0);
+			speechIndexRef.current = 0;
+			if (continuousPlayRef.current) {
+				const meta = getBookByNr(targetBook);
+				let nextB = targetBook;
+				let nextC = targetChapter + 1;
+				if (nextC > meta.chapters) {
+					if (targetBook < 66) {
+						nextB = targetBook + 1;
+						nextC = 1;
+					} else return;
+				}
+				setBookNr(nextB);
+				setChapter(nextC);
+				loadAndPlayChapter(nextB, nextC);
+			}
+			return;
+		}
+		const safeIdx = Math.max(0, index);
+		speechIndexRef.current = safeIdx;
+		setSpeechIndex(safeIdx);
+		const item = verses[safeIdx];
+		const bookName = getBookByNr(targetBook).name;
+		const textToSpeak = safeIdx === 0 ? `${bookName}, capítulo ${targetChapter}. Versículo ${item.verse}. ${item.text}` : `${item.text}`;
+		const utterance = new SpeechSynthesisUtterance(textToSpeak);
+		utterance.lang = browserVoiceRef.current?.lang || "pt-BR";
+		if (browserVoiceRef.current) utterance.voice = browserVoiceRef.current;
+		utterance.rate = playbackRateRef.current;
+		utterance.volume = volumeRef.current;
+		utterance.onend = () => {
+			if (sessionId !== speechSessionRef.current) return;
+			speakVerseAt(safeIdx + 1, verses, targetBook, targetChapter, sessionId);
+		};
+		utterance.onerror = (ev) => {
+			if (sessionId !== speechSessionRef.current) return;
+			if (ev.error === "interrupted" || ev.error === "canceled") return;
+			setIsPlaying(false);
+			setErrorMsg("Não foi possível reproduzir o áudio neste navegador.");
+		};
+		window.speechSynthesis.cancel();
+		window.speechSynthesis.speak(utterance);
+		setIsPlaying(true);
+	};
+	const startBrowserSpeechForChapter = async (targetBook, targetChapter) => {
+		if (typeof window === "undefined" || !("speechSynthesis" in window)) throw new Error("Este navegador não suporta leitura em áudio nativa.");
+		const chData = await fetchBibleChapter(translation, targetBook, targetChapter);
+		if (!chData.verses || chData.verses.length === 0) throw new Error("Capítulo sem texto disponível para narração.");
+		stopSpeech();
+		const sessionId = speechSessionRef.current;
+		speechVersesRef.current = chData.verses;
+		setSpeechVerses(chData.verses);
+		setSpeechIndex(0);
+		speechIndexRef.current = 0;
+		setAudioMode("speech");
+		speakVerseAt(0, chData.verses, targetBook, targetChapter, sessionId);
+	};
+	const loadAndPlayChapter = async (targetBook, targetChapter) => {
+		setLoadingAudio(true);
+		setErrorMsg(null);
+		setIsPlaying(false);
+		setCurrentTime(0);
+		setDuration(0);
+		stopSpeech();
+		try {
+			let neuralOk = false;
+			try {
+				const resp = await fetch("./api/ai/audio", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						bookNr: targetBook,
+						chapter: targetChapter,
+						translation,
+						voiceName
+					})
+				});
+				const ct = resp.headers.get("content-type") || "";
+				if (resp.ok && ct.includes("application/json")) {
+					const data = await resp.json();
+					if (data.audioBase64) {
+						const byteChars = atob(data.audioBase64);
+						const byteNums = new Array(byteChars.length);
+						for (let i = 0; i < byteChars.length; i++) byteNums[i] = byteChars.charCodeAt(i);
+						const blob = new Blob([new Uint8Array(byteNums)], { type: data.mimeType || "audio/wav" });
+						const url = URL.createObjectURL(blob);
+						setAudioUrl((prev) => {
+							if (prev) URL.revokeObjectURL(prev);
+							return url;
+						});
+						setAudioMode("neural");
+						setSpeechVerses([]);
+						neuralOk = true;
+						setTimeout(() => {
+							if (audioRef.current) {
+								audioRef.current.playbackRate = playbackRateRef.current;
+								audioRef.current.volume = volumeRef.current;
+								audioRef.current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+							}
+						}, 80);
+					}
+				}
+			} catch {}
+			if (!neuralOk) await startBrowserSpeechForChapter(targetBook, targetChapter);
+		} catch (err) {
+			setErrorMsg(err instanceof Error ? err.message : "Erro ao gerar narração bíblica.");
+		} finally {
+			setLoadingAudio(false);
+		}
+	};
+	const togglePlay = () => {
+		if (audioMode === "speech" && speechVersesRef.current.length > 0) {
+			if (isPlaying) {
+				stopSpeech();
+				setIsPlaying(false);
+			} else {
+				stopSpeech();
+				const sessionId = speechSessionRef.current;
+				speakVerseAt(speechIndexRef.current, speechVersesRef.current, bookNrRef.current, chapterRef.current, sessionId);
+			}
+			return;
+		}
+		if (!audioUrl) {
+			loadAndPlayChapter(bookNr, chapter);
+			return;
+		}
+		const el = audioRef.current;
+		if (!el) return;
+		if (el.paused) {
+			el.play();
+			setIsPlaying(true);
+		} else {
+			el.pause();
+			setIsPlaying(false);
+		}
+	};
+	const skipSeconds = (delta) => {
+		if (audioMode === "speech" && speechVersesRef.current.length > 0) {
+			const step = delta < 0 ? -1 : 1;
+			const targetIdx = Math.max(0, Math.min(speechVersesRef.current.length - 1, speechIndexRef.current + step));
+			stopSpeech();
+			const sessionId = speechSessionRef.current;
+			speakVerseAt(targetIdx, speechVersesRef.current, bookNrRef.current, chapterRef.current, sessionId);
+			return;
+		}
+		const el = audioRef.current;
+		if (!el) return;
+		el.currentTime = Math.max(0, Math.min(el.duration || 0, el.currentTime + delta));
+	};
+	const handleNextChapter = () => {
+		let nextB = bookNr;
+		let nextC = chapter + 1;
+		if (nextC > bookMeta.chapters) {
+			if (bookNr < 66) {
+				nextB = bookNr + 1;
+				nextC = 1;
+			} else return;
+		}
+		setBookNr(nextB);
+		setChapter(nextC);
+		loadAndPlayChapter(nextB, nextC);
+	};
+	const handlePrevChapter = () => {
+		let prevB = bookNr;
+		let prevC = chapter - 1;
+		if (prevC < 1) {
+			if (bookNr > 1) {
+				prevB = bookNr - 1;
+				prevC = getBookByNr(prevB).chapters;
+			} else return;
+		}
+		setBookNr(prevB);
+		setChapter(prevC);
+		loadAndPlayChapter(prevB, prevC);
+	};
+	const formatTime = (sec) => {
+		if (!Number.isFinite(sec) || sec <= 0) return "0:00";
+		const m = Math.floor(sec / 60);
+		const s = Math.floor(sec % 60);
+		return `${m}:${String(s).padStart(2, "0")}`;
+	};
+	const hasLoadedAudio = audioMode === "speech" ? speechVerses.length > 0 : Boolean(audioUrl);
+	const activeSpeechVerse = audioMode === "speech" ? speechVerses[speechIndex] : null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "max-w-3xl mx-auto space-y-6",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+				className: "text-3xl font-semibold text-slate-900 dark:text-white font-editorial",
+				children: "Bíblia em Áudio"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "mt-1 text-sm text-slate-500 dark:text-slate-400",
+				children: "Ouça os capítulos das Escrituras em português diretamente no navegador ou com narração neural quando o servidor estiver ativo."
+			})] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1",
+							children: "Livro"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+							value: bookNr,
+							onChange: (e) => {
+								stopSpeech();
+								setBookNr(Number(e.target.value));
+								setChapter(1);
+								setAudioUrl(null);
+								setSpeechVerses([]);
+								setIsPlaying(false);
+							},
+							className: "w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white",
+							children: BIBLE_BOOKS.map((b) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: b.nr,
+								children: b.name
+							}, b.nr))
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1",
+							children: "Capítulo"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+							value: chapter,
+							onChange: (e) => {
+								stopSpeech();
+								setChapter(Number(e.target.value));
+								setAudioUrl(null);
+								setSpeechVerses([]);
+								setIsPlaying(false);
+							},
+							className: "w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white font-tabular",
+							children: Array.from({ length: bookMeta.chapters }, (_, i) => i + 1).map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+								value: c,
+								children: ["Capítulo ", c]
+							}, c))
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1",
+							children: "Tradução"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+							value: translation,
+							onChange: (e) => {
+								stopSpeech();
+								setTranslation(e.target.value);
+								setAudioUrl(null);
+								setSpeechVerses([]);
+								setIsPlaying(false);
+							},
+							className: "w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white",
+							children: BIBLE_TRANSLATIONS.map((t) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: t.id,
+								children: t.shortName
+							}, t.id))
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1",
+							children: audioMode === "speech" && browserVoices.length > 0 ? "Voz do dispositivo" : "Voz"
+						}), audioMode === "speech" && browserVoices.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+							value: selectedBrowserVoiceURI,
+							onChange: (e) => {
+								setSelectedBrowserVoiceURI(e.target.value);
+								if (isPlaying && speechVersesRef.current.length > 0) {
+									const chosen = browserVoices.find((v) => v.voiceURI === e.target.value) || null;
+									browserVoiceRef.current = chosen;
+									stopSpeech();
+									const sessionId = speechSessionRef.current;
+									speakVerseAt(speechIndexRef.current, speechVersesRef.current, bookNrRef.current, chapterRef.current, sessionId);
+								}
+							},
+							className: "w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white",
+							children: browserVoices.map((v) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+								value: v.voiceURI,
+								children: [
+									v.name,
+									" (",
+									v.lang,
+									")"
+								]
+							}, v.voiceURI))
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+							value: voiceName,
+							onChange: (e) => {
+								setVoiceName(e.target.value);
+								setAudioUrl(null);
+							},
+							className: "w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm text-slate-900 dark:text-white",
+							children: VOICES.map((v) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: v.id,
+								children: v.label
+							}, v.id))
+						})] })
+					]
+				})
+			}),
+			errorMsg && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/30 p-4 text-sm text-red-700 dark:text-red-300",
+				children: errorMsg
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "rounded-2xl border border-slate-200 dark:border-slate-800 bg-[#0F2342] text-white p-6 sm:p-8 space-y-6",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between gap-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-4",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Headphones, { className: "w-7 h-7" })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "text-xs text-amber-300 font-medium",
+								children: [BIBLE_TRANSLATIONS.find((t) => t.id === translation)?.name, audioMode === "speech" && speechVerses.length > 0 ? " · Voz do navegador" : ""]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+								className: "text-2xl font-semibold font-editorial",
+								children: [
+									bookMeta.name,
+									" ",
+									chapter
+								]
+							})] })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							onClick: () => openBibleAt(bookNr, chapter, translation),
+							className: "rounded-xl bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-medium transition-colors",
+							children: "Ler texto"
+						})]
+					}),
+					activeSpeechVerse && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-sm text-slate-200 leading-relaxed",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "font-semibold text-amber-300 mr-2 font-tabular",
+							children: [
+								bookMeta.name,
+								" ",
+								chapter,
+								":",
+								activeSpeechVerse.verse
+							]
+						}), activeSpeechVerse.text]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("audio", {
+						ref: audioRef,
+						src: audioUrl || void 0,
+						onTimeUpdate: () => setCurrentTime(audioRef.current?.currentTime || 0),
+						onLoadedMetadata: () => setDuration(audioRef.current?.duration || 0),
+						onEnded: () => {
+							setIsPlaying(false);
+							if (continuousPlay) handleNextChapter();
+						}
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "space-y-2",
+						children: audioMode === "speech" && speechVerses.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "range",
+							min: 0,
+							max: Math.max(0, speechVerses.length - 1),
+							value: speechIndex,
+							onChange: (e) => {
+								const idx = Number(e.target.value);
+								setSpeechIndex(idx);
+								speechIndexRef.current = idx;
+								if (isPlaying) {
+									stopSpeech();
+									const sessionId = speechSessionRef.current;
+									speakVerseAt(idx, speechVersesRef.current, bookNrRef.current, chapterRef.current, sessionId);
+								}
+							},
+							"aria-label": "Progresso por versículo",
+							className: "w-full accent-amber-400 cursor-pointer"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex justify-between text-xs font-tabular text-slate-300",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["Versículo ", speechVerses[speechIndex]?.verse ?? 1] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [speechVerses.length, " versículos"] })]
+						})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "range",
+							min: 0,
+							max: duration || 100,
+							value: currentTime,
+							onChange: (e) => {
+								const val = Number(e.target.value);
+								if (audioRef.current) audioRef.current.currentTime = val;
+								setCurrentTime(val);
+							},
+							disabled: !audioUrl,
+							"aria-label": "Progresso do áudio",
+							className: "w-full accent-amber-400 cursor-pointer"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex justify-between text-xs font-tabular text-slate-300",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatTime(currentTime) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: formatTime(duration) })]
+						})] })
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-center gap-4 sm:gap-6",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: handlePrevChapter,
+								title: "Capítulo anterior",
+								className: "p-3 rounded-xl bg-white/10 hover:bg-white/20 transition-colors",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SkipBack, { className: "w-5 h-5" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => skipSeconds(-15),
+								disabled: !hasLoadedAudio,
+								title: audioMode === "speech" ? "Versículo anterior" : "Voltar 15 segundos",
+								className: "p-3 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 transition-colors",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "w-5 h-5" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: togglePlay,
+								disabled: loadingAudio,
+								className: "w-16 h-16 rounded-full bg-amber-400 hover:bg-amber-300 text-[#0F2342] flex items-center justify-center shadow-lg transition-transform active:scale-95 disabled:opacity-60",
+								"aria-label": isPlaying ? "Pausar" : "Reproduzir",
+								children: loadingAudio ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-7 h-7 animate-spin" }) : isPlaying ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pause, { className: "w-7 h-7" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "w-7 h-7 ml-0.5" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => skipSeconds(15),
+								disabled: !hasLoadedAudio,
+								title: audioMode === "speech" ? "Próximo versículo" : "Avançar 15 segundos",
+								className: "p-3 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 transition-colors",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCw, { className: "w-5 h-5" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: handleNextChapter,
+								title: "Próximo capítulo",
+								className: "p-3 rounded-xl bg-white/10 hover:bg-white/20 transition-colors",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SkipForward, { className: "w-5 h-5" })
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-slate-300 mr-1",
+									children: "Velocidade:"
+								}), [
+									.8,
+									1,
+									1.25,
+									1.5
+								].map((rate) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => {
+										setPlaybackRate(rate);
+										playbackRateRef.current = rate;
+										if (audioRef.current) audioRef.current.playbackRate = rate;
+										if (audioMode === "speech" && isPlaying && speechVersesRef.current.length > 0) {
+											stopSpeech();
+											const sessionId = speechSessionRef.current;
+											speakVerseAt(speechIndexRef.current, speechVersesRef.current, bookNrRef.current, chapterRef.current, sessionId);
+										}
+									},
+									className: `px-2.5 py-1 rounded-lg font-tabular ${playbackRate === rate ? "bg-amber-400 text-[#0F2342] font-semibold" : "bg-white/10 text-slate-200"}`,
+									children: [rate, "x"]
+								}, rate))]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Volume2, { className: "w-4 h-4 text-slate-300" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "range",
+									min: 0,
+									max: 1,
+									step: .05,
+									value: volume,
+									onChange: (e) => {
+										const v = Number(e.target.value);
+										setVolume(v);
+										volumeRef.current = v;
+										if (audioRef.current) audioRef.current.volume = v;
+									},
+									"aria-label": "Volume",
+									className: "w-24 accent-amber-400"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Timer, { className: "w-4 h-4 text-slate-300" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+										value: sleepMinutes ?? "",
+										onChange: (e) => setSleepMinutes(e.target.value ? Number(e.target.value) : null),
+										className: "rounded-lg bg-white/10 border border-white/15 px-2.5 py-1 text-white",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+												value: "",
+												className: "text-slate-900",
+												children: "Temporizador: Desligado"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+												value: "5",
+												className: "text-slate-900",
+												children: "5 minutos"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+												value: "15",
+												className: "text-slate-900",
+												children: "15 minutos"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+												value: "30",
+												className: "text-slate-900",
+												children: "30 minutos"
+											})
+										]
+									}),
+									sleepRemaining !== null && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-tabular text-amber-300",
+										children: formatTime(sleepRemaining)
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "inline-flex items-center gap-2 cursor-pointer",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "checkbox",
+									checked: continuousPlay,
+									onChange: (e) => {
+										setContinuousPlay(e.target.checked);
+										continuousPlayRef.current = e.target.checked;
+									},
+									className: "accent-amber-400 rounded"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Reprodução contínua" })]
+							})
+						]
+					})
+				]
+			})
+		]
+	});
+};
 // src/pages/BibleReaderPage.tsx
 var COLOR_STYLES = {
 	gold: {
