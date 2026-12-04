@@ -427,7 +427,7 @@ const AppShell: React.FC = () => {
         </header>
 
         {/* Main Viewport */}
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 lg:pb-12">
+        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10">
           {user && !user.emailVerified && (
             <div className="mb-6 rounded-2xl border border-amber-300/60 dark:border-amber-500/30 bg-amber-50/80 dark:bg-amber-950/30 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs sm:text-sm text-amber-900 dark:text-amber-200">
@@ -454,6 +454,10 @@ const AppShell: React.FC = () => {
 
           {renderPage()}
         </main>
+
+        <footer className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-24 lg:pb-8 border-t border-slate-200/70 dark:border-slate-800/80 text-center text-xs text-slate-500 dark:text-slate-400">
+          <p>© LocalHost_Company(Keu)</p>
+        </footer>
       </div>
 
       {/* Mobile Bottom Navigation */}

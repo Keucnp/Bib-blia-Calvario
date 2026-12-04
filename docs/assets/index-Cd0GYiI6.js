@@ -59315,145 +59315,152 @@ var AppShell = () => {
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "lg:pl-64 flex flex-col min-h-screen",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-					className: "sticky top-0 z-20 h-14 bg-[#FAF9F6]/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-3",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2.5 min-w-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => navigateTo("inicio"),
-							className: "lg:hidden flex items-center gap-2 shrink-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "w-8 h-8 rounded-lg bg-[#0F2342] text-[#D4AF37] flex items-center justify-center",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookOpen, { className: "w-4 h-4" })
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-sm sm:text-base font-bold text-[#0F2342] dark:text-white font-editorial whitespace-nowrap",
-								children: "Bíblia App Calvário"
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-							className: "hidden lg:block text-sm font-semibold text-slate-700 dark:text-slate-200 truncate",
-							children: ROUTE_TITLES[route]
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-2 shrink-0",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "hidden sm:block",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, { compact: true })
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+						className: "sticky top-0 z-20 h-14 bg-[#FAF9F6]/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2.5 min-w-0",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
-								onClick: toggleTheme,
-								className: "w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors",
-								"aria-label": theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro",
-								title: theme === "dark" ? "Modo claro" : "Modo escuro",
-								children: theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-4 h-4 text-amber-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-4 h-4" })
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "relative",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => setNotifOpen((prev) => !prev),
-									className: "relative w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors",
-									"aria-label": "Notificações",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-4 h-4" }), unreadCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-600 text-white text-[10px] font-bold flex items-center justify-center",
-										children: unreadCount > 9 ? "9+" : unreadCount
-									})]
-								}), notifOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl p-4 z-40",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-sm font-semibold text-slate-900 dark:text-white",
-											children: "Notificações"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: () => {
-												setNotifOpen(false);
-												navigateTo("configuracoes");
-											},
-											className: "text-xs text-[#0F2342] dark:text-amber-300 font-medium hover:underline",
-											children: "Preferências"
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "mt-2 max-h-64 overflow-y-auto space-y-2",
-										children: notifications.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "py-6 text-center text-xs text-slate-500 dark:text-slate-400",
-											children: "Nenhuma notificação no momento."
-										}) : notifications.slice(0, 8).map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: `rounded-xl p-3 text-xs border ${n.read ? "border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 text-slate-500" : "border-amber-200/70 dark:border-amber-500/20 bg-amber-50/40 dark:bg-amber-500/10 text-slate-800 dark:text-slate-200"}`,
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "flex items-start justify-between gap-2",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "font-semibold",
-													children: n.title
-												}), !n.read && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													type: "button",
-													onClick: () => void markNotificationRead(n.id),
-													className: "text-amber-700 dark:text-amber-300 hover:underline shrink-0",
-													title: "Marcar como lida",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5" })
-												})]
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-												className: "mt-1 opacity-85 leading-relaxed",
-												children: n.body
-											})]
-										}, n.id))
-									})]
-								})]
-							}),
-							user ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => navigateTo("perfil"),
-								className: "h-10 pl-1.5 pr-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shrink-0",
-								children: [user.photoURL ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-									src: user.photoURL,
-									alt: displayName || "Perfil",
-									referrerPolicy: "no-referrer",
-									className: "w-7 h-7 rounded-lg object-cover"
-								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "w-7 h-7 rounded-lg bg-[#0F2342] text-[#D4AF37] text-xs font-bold flex items-center justify-center",
-									children: userInitial
+								onClick: () => navigateTo("inicio"),
+								className: "lg:hidden flex items-center gap-2 shrink-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "w-8 h-8 rounded-lg bg-[#0F2342] text-[#D4AF37] flex items-center justify-center",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookOpen, { className: "w-4 h-4" })
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "hidden sm:inline text-xs font-semibold text-slate-800 dark:text-slate-200 max-w-[110px] truncate",
-									children: displayName.split(" ")[0] || "Perfil"
+									className: "text-sm sm:text-base font-bold text-[#0F2342] dark:text-white font-editorial whitespace-nowrap",
+									children: "Bíblia App Calvário"
 								})]
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => setShowAuthModal(true),
-								className: "h-10 px-3.5 rounded-xl bg-[#0F2342] hover:bg-[#162D50] text-white text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogIn, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Entrar" })]
-							})
-						]
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-					className: "flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 lg:pb-12",
-					children: [user && !user.emailVerified && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mb-6 rounded-2xl border border-amber-300/60 dark:border-amber-500/30 bg-amber-50/80 dark:bg-amber-950/30 px-4 py-3 flex flex-wrap items-center justify-between gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "text-xs sm:text-sm text-amber-900 dark:text-amber-200",
-							children: [
-								"Confirme seu e-mail (",
-								user.email,
-								") para sincronizar marcações, anotações e orações na nuvem."
-							]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+								className: "hidden lg:block text-sm font-semibold text-slate-700 dark:text-slate-200 truncate",
+								children: ROUTE_TITLES[route]
+							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-2 shrink-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => void resendVerification(),
-								className: "rounded-lg border border-amber-400/60 px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 whitespace-nowrap",
-								children: "Reenviar e-mail"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => void refreshVerification(),
-								className: "rounded-lg bg-[#0F2342] text-white px-3 py-1.5 text-xs font-semibold hover:bg-[#162D50] whitespace-nowrap",
-								children: "Já verifiquei"
-							})]
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "hidden sm:block",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, { compact: true })
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: toggleTheme,
+									className: "w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors",
+									"aria-label": theme === "dark" ? "Ativar modo claro" : "Ativar modo escuro",
+									title: theme === "dark" ? "Modo claro" : "Modo escuro",
+									children: theme === "dark" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-4 h-4 text-amber-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-4 h-4" })
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "relative",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setNotifOpen((prev) => !prev),
+										className: "relative w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors",
+										"aria-label": "Notificações",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bell, { className: "w-4 h-4" }), unreadCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-600 text-white text-[10px] font-bold flex items-center justify-center",
+											children: unreadCount > 9 ? "9+" : unreadCount
+										})]
+									}), notifOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl p-4 z-40",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-sm font-semibold text-slate-900 dark:text-white",
+												children: "Notificações"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => {
+													setNotifOpen(false);
+													navigateTo("configuracoes");
+												},
+												className: "text-xs text-[#0F2342] dark:text-amber-300 font-medium hover:underline",
+												children: "Preferências"
+											})]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "mt-2 max-h-64 overflow-y-auto space-y-2",
+											children: notifications.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "py-6 text-center text-xs text-slate-500 dark:text-slate-400",
+												children: "Nenhuma notificação no momento."
+											}) : notifications.slice(0, 8).map((n) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: `rounded-xl p-3 text-xs border ${n.read ? "border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 text-slate-500" : "border-amber-200/70 dark:border-amber-500/20 bg-amber-50/40 dark:bg-amber-500/10 text-slate-800 dark:text-slate-200"}`,
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-start justify-between gap-2",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+														className: "font-semibold",
+														children: n.title
+													}), !n.read && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														onClick: () => void markNotificationRead(n.id),
+														className: "text-amber-700 dark:text-amber-300 hover:underline shrink-0",
+														title: "Marcar como lida",
+														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5" })
+													})]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+													className: "mt-1 opacity-85 leading-relaxed",
+													children: n.body
+												})]
+											}, n.id))
+										})]
+									})]
+								}),
+								user ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => navigateTo("perfil"),
+									className: "h-10 pl-1.5 pr-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shrink-0",
+									children: [user.photoURL ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+										src: user.photoURL,
+										alt: displayName || "Perfil",
+										referrerPolicy: "no-referrer",
+										className: "w-7 h-7 rounded-lg object-cover"
+									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "w-7 h-7 rounded-lg bg-[#0F2342] text-[#D4AF37] text-xs font-bold flex items-center justify-center",
+										children: userInitial
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "hidden sm:inline text-xs font-semibold text-slate-800 dark:text-slate-200 max-w-[110px] truncate",
+										children: displayName.split(" ")[0] || "Perfil"
+									})]
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => setShowAuthModal(true),
+									className: "h-10 px-3.5 rounded-xl bg-[#0F2342] hover:bg-[#162D50] text-white text-xs font-semibold flex items-center gap-2 transition-colors whitespace-nowrap shrink-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LogIn, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Entrar" })]
+								})
+							]
 						})]
-					}), renderPage()]
-				})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
+						className: "flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10",
+						children: [user && !user.emailVerified && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mb-6 rounded-2xl border border-amber-300/60 dark:border-amber-500/30 bg-amber-50/80 dark:bg-amber-950/30 px-4 py-3 flex flex-wrap items-center justify-between gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "text-xs sm:text-sm text-amber-900 dark:text-amber-200",
+								children: [
+									"Confirme seu e-mail (",
+									user.email,
+									") para sincronizar marcações, anotações e orações na nuvem."
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2 shrink-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => void resendVerification(),
+									className: "rounded-lg border border-amber-400/60 px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 whitespace-nowrap",
+									children: "Reenviar e-mail"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => void refreshVerification(),
+									className: "rounded-lg bg-[#0F2342] text-white px-3 py-1.5 text-xs font-semibold hover:bg-[#162D50] whitespace-nowrap",
+									children: "Já verifiquei"
+								})]
+							})]
+						}), renderPage()]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("footer", {
+						className: "w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-24 lg:pb-8 border-t border-slate-200/70 dark:border-slate-800/80 text-center text-xs text-slate-500 dark:text-slate-400",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "© LocalHost_Company(Keu)" })
+					})
+				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
 				className: "lg:hidden fixed bottom-0 left-0 right-0 z-30 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 grid grid-cols-5 items-center",

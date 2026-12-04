@@ -2086,6 +2086,10 @@
     padding-bottom: calc(var(--spacing) * 6);
   }
 
+  .pb-10 {
+    padding-bottom: calc(var(--spacing) * 10);
+  }
+
   .pb-24 {
     padding-bottom: calc(var(--spacing) * 24);
   }
@@ -2921,8 +2925,8 @@
       padding-inline: calc(var(--spacing) * 8);
     }
 
-    .lg\:pb-12 {
-      padding-bottom: calc(var(--spacing) * 12);
+    .lg\:pb-8 {
+      padding-bottom: calc(var(--spacing) * 8);
     }
 
     .lg\:pl-64 {
