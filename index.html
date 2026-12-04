@@ -31,6 +31,27 @@
   </head>
   <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-amber-200/70 selection:text-slate-900 dark:selection:bg-amber-500/30 dark:selection:text-amber-100">
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <noscript>Ative o JavaScript no navegador para usar a Bíblia Viva.</noscript>
+    <script type="module" src="./src/main.tsx"></script>
+    <script>
+      (function () {
+        var mod = document.querySelector('script[type="module"][src$=".tsx"]');
+        if (!mod) return;
+        function redirectToBuiltDocs() {
+          if (location.pathname.indexOf('/docs') !== -1) return;
+          var base = location.pathname.endsWith('/') ? location.pathname : location.pathname.replace(/[^/]*$/, '');
+          location.replace(base + 'docs/' + location.search + location.hash);
+        }
+        mod.addEventListener('error', redirectToBuiltDocs);
+        if (location.hostname.endsWith('github.io')) {
+          window.addEventListener('load', function () {
+            setTimeout(function () {
+              var root = document.getElementById('root');
+              if (root && root.childElementCount === 0) redirectToBuiltDocs();
+            }, 1500);
+          });
+        }
+      })();
+    </script>
   </body>
 </html>

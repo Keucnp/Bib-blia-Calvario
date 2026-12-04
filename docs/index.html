@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bíblia Viva — Leitura, Estudo e Comunhão</title>
+    <meta
+      name="description"
+      content="Plataforma completa de leitura bíblica, devocionais diários, planos de leitura, orações, comunidade e assistente bíblico."
+    />
+    <meta property="og:title" content="Bíblia Viva — Leitura, Estudo e Comunhão" />
+    <meta
+      property="og:description"
+      content="Plataforma completa de leitura bíblica, devocionais diários, planos de leitura, orações, comunidade e assistente bíblico."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0F2342" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Bíblia Viva" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-5pdjneig.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CGgRmocm.css">
+  <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
+  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-amber-200/70 selection:text-slate-900 dark:selection:bg-amber-500/30 dark:selection:text-amber-100">
+    <div id="root"></div>
+    <noscript>Ative o JavaScript no navegador para usar a Bíblia Viva.</noscript>
+    <script>
+      (function () {
+        var mod = document.querySelector('script[type="module"][src$=".tsx"]');
+        if (!mod) return;
+        function redirectToBuiltDocs() {
+          if (location.pathname.indexOf('/docs') !== -1) return;
+          var base = location.pathname.endsWith('/') ? location.pathname : location.pathname.replace(/[^/]*$/, '');
+          location.replace(base + 'docs/' + location.search + location.hash);
+        }
+        mod.addEventListener('error', redirectToBuiltDocs);
+        if (location.hostname.endsWith('github.io')) {
+          window.addEventListener('load', function () {
+            setTimeout(function () {
+              var root = document.getElementById('root');
+              if (root && root.childElementCount === 0) redirectToBuiltDocs();
+            }, 1500);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
