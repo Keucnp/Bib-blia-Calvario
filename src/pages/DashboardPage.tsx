@@ -602,7 +602,7 @@ export const DashboardPage: React.FC = () => {
               >
                 <span className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                  Assistente Bíblico Bíblia Viva
+                  Assistente Bíblico — Calvário
                 </span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>

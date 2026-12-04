@@ -17,7 +17,7 @@ export const SettingsPage: React.FC = () => {
     if (perm === 'granted') {
       await updateSettings({ notificationsEnabled: true });
       await createNotification(
-        'Lembretes ativados na Bíblia Viva',
+        'Lembretes ativados no Bíblia App Calvário',
         'Você receberá lembretes do Versículo do Dia e do seu horário de leitura.',
         'verse'
       );

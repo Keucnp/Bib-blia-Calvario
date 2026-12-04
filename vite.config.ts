@@ -22,8 +22,8 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: './',
-          name: 'Bíblia Viva — Leitura, Estudo e Comunhão',
-          short_name: 'Bíblia Viva',
+          name: 'Bíblia App Calvário — Leitura, Estudo e Comunhão',
+          short_name: 'Bíblia App Calvário',
           description:
             'Plataforma completa de leitura bíblica, devocionais diários, planos de leitura, orações e estudo.',
           theme_color: '#0F2342',

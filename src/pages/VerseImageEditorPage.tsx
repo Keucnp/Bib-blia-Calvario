@@ -111,7 +111,7 @@ export const VerseImageEditorPage: React.FC = () => {
       ctx.fillStyle = textColor;
       ctx.globalAlpha = 0.65;
       ctx.font = `500 22px "Plus Jakarta Sans", sans-serif`;
-      ctx.fillText('BÍBLIA VIVA', width / 2, height - 105);
+      ctx.fillText('BÍBLIA APP CALVÁRIO', width / 2, height - 105);
       ctx.globalAlpha = 1;
     };
 

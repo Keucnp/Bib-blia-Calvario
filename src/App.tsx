@@ -211,8 +211,8 @@ const AppShell: React.FC = () => {
               <BookOpen className="w-5 h-5" />
             </span>
             <span>
-              <span className="block text-base font-bold tracking-tight text-[#0F2342] dark:text-white font-editorial leading-none">
-                Bíblia Viva
+              <span className="block text-sm font-bold tracking-tight text-[#0F2342] dark:text-white font-editorial leading-tight">
+                Bíblia App Calvário
               </span>
               <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                 Palavra, estudo e comunhão
@@ -298,8 +298,8 @@ const AppShell: React.FC = () => {
               <span className="w-8 h-8 rounded-lg bg-[#0F2342] text-[#D4AF37] flex items-center justify-center">
                 <BookOpen className="w-4 h-4" />
               </span>
-              <span className="text-base font-bold text-[#0F2342] dark:text-white font-editorial whitespace-nowrap">
-                Bíblia Viva
+              <span className="text-sm sm:text-base font-bold text-[#0F2342] dark:text-white font-editorial whitespace-nowrap">
+                Bíblia App Calvário
               </span>
             </button>
             <h1 className="hidden lg:block text-sm font-semibold text-slate-700 dark:text-slate-200 truncate">

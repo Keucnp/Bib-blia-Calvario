@@ -38,7 +38,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
             <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xl">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-slate-900 dark:text-white font-editorial">
-                  Instalar Bíblia Viva
+                  Instalar Bíblia App Calvário
                 </h3>
                 <button
                   type="button"

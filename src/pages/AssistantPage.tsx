@@ -100,7 +100,7 @@ export const AssistantPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold text-slate-900 dark:text-white font-editorial">
-            Assistente Bíblico Bíblia Viva
+            Assistente Bíblico — Bíblia App Calvário
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Tire dúvidas sobre versículos, personagens, contexto histórico e temas bíblicos com fidelidade às Escrituras.
@@ -174,7 +174,7 @@ export const AssistantPage: React.FC = () => {
             {messages.length === 0 ? (
               <div className="space-y-4 py-4">
                 <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Olá! Sou o <strong>Assistente Bíblico Bíblia Viva</strong>. Posso ajudar com significados de versículos, contexto histórico e cultural, personagens bíblicos e roteiros de estudo — sempre diferenciando o texto bíblico de interpretações teológicas.
+                  Olá! Sou o <strong>Assistente Bíblico do Bíblia App Calvário</strong>. Posso ajudar com significados de versículos, contexto histórico e cultural, personagens bíblicos e roteiros de estudo — sempre diferenciando o texto bíblico de interpretações teológicas.
                 </p>
                 <div className="space-y-2">
                   <div className="text-xs font-medium text-slate-500 dark:text-slate-400">

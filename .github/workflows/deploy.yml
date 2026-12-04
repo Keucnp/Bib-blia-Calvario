@@ -1,4 +1,4 @@
-name: Deploy Bíblia Viva no GitHub Pages
+name: Deploy Bíblia App Calvário no GitHub Pages
 
 on:
   push:

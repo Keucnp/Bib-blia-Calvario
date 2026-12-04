@@ -435,7 +435,7 @@ async function startServer() {
     }
   });
 
-  // 5. Gemini Biblical Assistant ("Assistente Bíblico Bíblia Viva")
+  // 5. Gemini Biblical Assistant ("Assistente Bíblico Bíblia App Calvário")
   app.post('/api/ai/assistant', async (req, res) => {
     try {
       if (!process.env.GEMINI_API_KEY) {
@@ -460,7 +460,7 @@ async function startServer() {
         parts: [{ text: String(m.text || '').slice(0, 3000) }],
       }));
 
-      const systemInstruction = `Você é o "Assistente Bíblico Bíblia Viva", um estudioso bíblico reverente, acolhedor, rigoroso e equilibrado.
+      const systemInstruction = `Você é o "Assistente Bíblico Bíblia App Calvário", um estudioso bíblico reverente, acolhedor, rigoroso e equilibrado.
 Regras obrigatórias de conduta e fidelidade bíblica:
 1. Responda sempre em Português do Brasil (PT-BR) claro, respeitoso e bem estruturado.
 2. Apresente sempre referências bíblicas reais (Livro, Capítulo e Versículo) ao fundamentar sua resposta.
@@ -636,7 +636,7 @@ Regras obrigatórias de conduta e fidelidade bíblica:
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`Bíblia Viva server running on http://0.0.0.0:${PORT}`);
+    console.log(`Bíblia App Calvário server running on http://0.0.0.0:${PORT}`);
   });
 }
 

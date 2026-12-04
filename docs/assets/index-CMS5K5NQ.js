@@ -52803,7 +52803,7 @@ var AuthModal = () => {
 					className: "flex items-start justify-between gap-4",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 						className: "text-2xl font-semibold text-slate-900 dark:text-white font-editorial",
-						children: mode === "login" ? "Entrar na Bíblia Viva" : mode === "register" ? "Criar sua conta" : "Recuperar senha"
+						children: mode === "login" ? "Entrar no Bíblia App Calvário" : mode === "register" ? "Criar sua conta" : "Recuperar senha"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "mt-1 text-sm text-slate-500 dark:text-slate-400",
 						children: "Sincronize suas marcações, anotações, orações e planos na nuvem."
@@ -52989,7 +52989,7 @@ var ErrorBoundary = class extends import_react.Component {
 							window.location.reload();
 						},
 						className: "mt-6 inline-flex items-center gap-2 rounded-xl bg-[#0F2342] text-white px-5 py-2.5 text-sm font-medium hover:bg-[#162D50] transition-colors",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4" }), "Recarregar Bíblia Viva"]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-4 h-4" }), "Recarregar Bíblia App Calvário"]
 					})
 				]
 			})
@@ -53079,7 +53079,7 @@ var PWAInstallButton = ({ compact = false }) => {
 					className: "flex items-center justify-between",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 						className: "text-lg font-semibold text-slate-900 dark:text-white font-editorial",
-						children: "Instalar Bíblia Viva"
+						children: "Instalar Bíblia App Calvário"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						onClick: () => setShowIOSGuide(false),
@@ -53751,7 +53751,7 @@ var AssistantPage = () => {
 			className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
 				className: "text-3xl font-semibold text-slate-900 dark:text-white font-editorial",
-				children: "Assistente Bíblico Bíblia Viva"
+				children: "Assistente Bíblico — Bíblia App Calvário"
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "mt-1 text-sm text-slate-500 dark:text-slate-400",
 				children: "Tire dúvidas sobre versículos, personagens, contexto histórico e temas bíblicos com fidelidade às Escrituras."
@@ -53817,7 +53817,7 @@ var AssistantPage = () => {
 									className: "text-sm text-slate-600 dark:text-slate-300 leading-relaxed",
 									children: [
 										"Olá! Sou o ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Assistente Bíblico Bíblia Viva" }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Assistente Bíblico do Bíblia App Calvário" }),
 										". Posso ajudar com significados de versículos, contexto histórico e cultural, personagens bíblicos e roteiros de estudo — sempre diferenciando o texto bíblico de interpretações teológicas."
 									]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -55290,7 +55290,7 @@ var CommunityPage = () => {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Users, { className: "w-10 h-10 text-amber-500 mx-auto" }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
 				className: "text-2xl font-semibold text-slate-900 dark:text-white font-editorial",
-				children: "Comunidade Bíblia Viva"
+				children: "Comunidade Bíblia App Calvário"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "text-sm text-slate-500 dark:text-slate-400",
@@ -56274,7 +56274,7 @@ var DashboardPage = () => {
 											className: "flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800",
 											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 												className: "flex items-center gap-2",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "w-4 h-4 text-amber-600 dark:text-amber-400" }), "Assistente Bíblico Bíblia Viva"]
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sparkles, { className: "w-4 h-4 text-amber-600 dark:text-amber-400" }), "Assistente Bíblico — Calvário"]
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRight, { className: "w-3.5 h-3.5" })]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -58141,7 +58141,7 @@ var SettingsPage = () => {
 		}
 		if (await window.Notification.requestPermission() === "granted") {
 			await updateSettings({ notificationsEnabled: true });
-			await createNotification("Lembretes ativados na Bíblia Viva", "Você receberá lembretes do Versículo do Dia e do seu horário de leitura.", "verse");
+			await createNotification("Lembretes ativados no Bíblia App Calvário", "Você receberá lembretes do Versículo do Dia e do seu horário de leitura.", "verse");
 			toast("Notificações ativadas com sucesso!", "success");
 		} else toast("Permissão de notificação negada no navegador.", "info");
 	};
@@ -58430,7 +58430,7 @@ var VerseImageEditorPage = () => {
 			ctx.fillStyle = textColor;
 			ctx.globalAlpha = .65;
 			ctx.font = `500 22px "Plus Jakarta Sans", sans-serif`;
-			ctx.fillText("BÍBLIA VIVA", width / 2, 1245);
+			ctx.fillText("BÍBLIA APP CALVÁRIO", width / 2, 1245);
 			ctx.globalAlpha = 1;
 		};
 		const bg = BACKGROUNDS.find((b) => b.id === bgId) ?? BACKGROUNDS[0];
@@ -59041,8 +59041,8 @@ var AppShell = () => {
 							className: "w-9 h-9 rounded-xl bg-[#0F2342] dark:bg-amber-500/20 text-[#D4AF37] flex items-center justify-center shrink-0",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookOpen, { className: "w-5 h-5" })
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "block text-base font-bold tracking-tight text-[#0F2342] dark:text-white font-editorial leading-none",
-							children: "Bíblia Viva"
+							className: "block text-sm font-bold tracking-tight text-[#0F2342] dark:text-white font-editorial leading-tight",
+							children: "Bíblia App Calvário"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "block text-[11px] text-slate-500 dark:text-slate-400 mt-1",
 							children: "Palavra, estudo e comunhão"
@@ -59110,8 +59110,8 @@ var AppShell = () => {
 								className: "w-8 h-8 rounded-lg bg-[#0F2342] text-[#D4AF37] flex items-center justify-center",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(BookOpen, { className: "w-4 h-4" })
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-base font-bold text-[#0F2342] dark:text-white font-editorial whitespace-nowrap",
-								children: "Bíblia Viva"
+								className: "text-sm sm:text-base font-bold text-[#0F2342] dark:text-white font-editorial whitespace-nowrap",
+								children: "Bíblia App Calvário"
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
 							className: "hidden lg:block text-sm font-semibold text-slate-700 dark:text-slate-200 truncate",

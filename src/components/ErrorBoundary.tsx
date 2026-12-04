@@ -49,7 +49,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
               className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#0F2342] text-white px-5 py-2.5 text-sm font-medium hover:bg-[#162D50] transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
-              Recarregar Bíblia Viva
+              Recarregar Bíblia App Calvário
             </button>
           </div>
         </div>

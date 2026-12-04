@@ -74,7 +74,7 @@ export const AuthModal: React.FC = () => {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-2xl font-semibold text-slate-900 dark:text-white font-editorial">
-              {mode === 'login' ? 'Entrar na Bíblia Viva' : mode === 'register' ? 'Criar sua conta' : 'Recuperar senha'}
+              {mode === 'login' ? 'Entrar no Bíblia App Calvário' : mode === 'register' ? 'Criar sua conta' : 'Recuperar senha'}
             </h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               Sincronize suas marcações, anotações, orações e planos na nuvem.

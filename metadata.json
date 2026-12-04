@@ -1,5 +1,5 @@
 {
-  "name": "Bíblia Viva",
+  "name": "Bíblia App Calvário",
   "description": "Plataforma completa de leitura bíblica, devocionais diários, planos de leitura, orações, comunidade e assistente bíblico.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
