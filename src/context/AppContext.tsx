@@ -1,18 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  User,
-  createUserWithEmailAndPassword,
-  deleteUser,
-  onAuthStateChanged,
-  reload,
-  sendEmailVerification,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  signOut,
-  updateProfile,
-} from 'firebase/auth';
-import {
   collection,
   deleteDoc,
   doc,
@@ -25,17 +12,26 @@ import {
   updateDoc,
   where,
   writeBatch,
-} from 'firebase/firestore';
+} from '../lib/localFirestore';
 import {
   BOOTSTRAPPED_ADMIN_EMAIL,
   OperationType,
-  auth,
   createId,
   db,
-  googleProvider,
   logFirestoreError,
   testConnection,
 } from '../lib/firebase';
+import {
+  LocalUser,
+  deleteLocalAccount,
+  getSessionUser,
+  loginLocal,
+  logoutLocal,
+  registerLocal,
+  updateLocalDisplayName,
+} from '../lib/localAuth';
+
+type User = LocalUser;
 import {
   AiConversationItem,
   AppConfigItem,
@@ -288,7 +284,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Ensure user docs exist upon verified sign-in
   const ensureUserProfileDocs = useCallback(async (u: User) => {
-    if (!u.emailVerified) return;
     try {
       const pubRef = doc(db, 'users', u.uid);
       const pubSnap = await getDoc(pubRef);
@@ -331,30 +326,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [reading.bookNr, reading.chapter, reading.translation, settings.defaultTranslation, settings.fontSize, settings.lineHeight, settings.theme]);
 
-  // Auth listener
+  // Sessão local: restaura o usuário salvo neste aparelho ao abrir o app.
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
-      setUser(firebaseUser);
-      setAuthReady(true);
-      if (firebaseUser) {
-        await ensureUserProfileDocs(firebaseUser);
-      } else {
-        hydratedReadingForUidRef.current = null;
-        setPublicProfile(null);
-        setAdminRole(null);
-        setHighlights([]);
-        setNotes([]);
-        setPrayers([]);
-        setPlanProgressList([]);
-        setCommunityPosts([]);
-        setStudyGroups([]);
-        setFriendships([]);
-        setNotifications([]);
-        setAiConversations([]);
-      }
-    });
-    return () => unsub();
-  }, [ensureUserProfileDocs]);
+    const sessionUser = getSessionUser();
+    setUser(sessionUser);
+    setAuthReady(true);
+    if (sessionUser) {
+      void ensureUserProfileDocs(sessionUser);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Public Firestore listeners (Plans, Devotionals, AppConfig)
   useEffect(() => {
@@ -606,8 +587,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [authReady, user]);
 
   const isAdmin = useMemo(() => {
-    if (!user || !user.emailVerified) return false;
-    return user.email === BOOTSTRAPPED_ADMIN_EMAIL || adminRole === 'admin';
+    if (!user) return false;
+    return user.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL || adminRole === 'admin';
   }, [adminRole, user]);
 
   const isModerator = useMemo(() => {
@@ -617,11 +598,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const requireVerifiedAuth = useCallback((): User | null => {
     if (!user) {
       setShowAuthModal(true);
-      toast('Entre na sua conta para salvar e sincronizar seus dados.', 'info');
-      return null;
-    }
-    if (!user.emailVerified) {
-      toast('Verifique seu e-mail para liberar gravações na nuvem.', 'error');
+      toast('Entre na sua conta para salvar seus dados neste aparelho.', 'info');
       return null;
     }
     return user;
@@ -632,7 +609,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const next = { ...settings, ...partial };
       setSettings(next);
       if (partial.theme) localStorage.setItem('bv_theme', partial.theme);
-      if (user && user.emailVerified) {
+      if (user) {
         try {
           const ref = doc(db, 'users', user.uid, 'private', 'info');
           await setDoc(
@@ -714,57 +691,62 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [settings.readingDays, updateSettings]
   );
 
-  // Auth methods
-  const loginWithGoogle = async () => {
-    const res = await signInWithPopup(auth, googleProvider);
-    await ensureUserProfileDocs(res.user);
+  // Auth methods (conta local neste aparelho; ver src/lib/localAuth.ts)
+  const applySignedInUser = async (u: User, message: string) => {
+    setUser(u);
+    setAuthReady(true);
+    await ensureUserProfileDocs(u);
     setShowAuthModal(false);
-    toast(`Bem-vindo(a), ${res.user.displayName || 'irmão(ã)'}!`, 'success');
+    toast(message, 'success');
+  };
+
+  const clearSignedInUser = () => {
+    hydratedReadingForUidRef.current = null;
+    setUser(null);
+    setPublicProfile(null);
+    setAdminRole(null);
+    setHighlights([]);
+    setNotes([]);
+    setPrayers([]);
+    setPlanProgressList([]);
+    setCommunityPosts([]);
+    setStudyGroups([]);
+    setFriendships([]);
+    setNotifications([]);
+    setAiConversations([]);
+  };
+
+  const loginWithGoogle = async () => {
+    throw new Error('O login com Google não está disponível. Entre com seu e-mail e senha, ou crie sua conta.');
   };
 
   const loginWithEmail = async (email: string, pass: string) => {
-    const res = await signInWithEmailAndPassword(auth, email, pass);
-    if (res.user.emailVerified) {
-      await ensureUserProfileDocs(res.user);
-    }
-    setShowAuthModal(false);
-    toast('Sessão iniciada com sucesso.', 'success');
+    const u = await loginLocal(email, pass);
+    await applySignedInUser(u, `Bem-vindo(a) de volta, ${u.displayName || 'irmão(ã)'}!`);
   };
 
   const registerWithEmail = async (name: string, email: string, pass: string) => {
-    const res = await createUserWithEmailAndPassword(auth, email, pass);
-    await updateProfile(res.user, { displayName: name.trim().slice(0, 100) });
-    await sendEmailVerification(res.user);
-    setShowAuthModal(false);
-    toast('Conta criada! Enviamos um e-mail de confirmação para liberar o sincronismo.', 'info');
+    const u = await registerLocal(name, email, pass);
+    await applySignedInUser(u, 'Conta criada! Seus dados ficam salvos neste aparelho.');
   };
 
-  const resetPassword = async (email: string) => {
-    await sendPasswordResetEmail(auth, email);
-    toast('E-mail de recuperação de senha enviado.', 'success');
+  const resetPassword = async (_email: string) => {
+    throw new Error(
+      'Sua conta fica salva neste aparelho, então não há recuperação de senha por e-mail. Se esqueceu a senha, crie uma nova conta com outro e-mail neste aparelho.'
+    );
   };
 
   const refreshVerification = async () => {
-    if (!auth.currentUser) return false;
-    await reload(auth.currentUser);
-    if (auth.currentUser.emailVerified) {
-      await ensureUserProfileDocs(auth.currentUser);
-      setUser({ ...auth.currentUser } as User);
-      toast('E-mail verificado! Sincronização ativada.', 'success');
-      return true;
-    }
-    toast('E-mail ainda não confirmado. Verifique sua caixa de entrada.', 'info');
-    return false;
+    return Boolean(user);
   };
 
   const resendVerification = async () => {
-    if (!auth.currentUser) return;
-    await sendEmailVerification(auth.currentUser);
-    toast('Novo link de confirmação enviado para seu e-mail.', 'success');
+    toast('Sua conta já está ativa neste aparelho, sem precisar confirmar e-mail.', 'info');
   };
 
   const logout = async () => {
-    await signOut(auth);
+    logoutLocal();
+    clearSignedInUser();
     toast('Você saiu da sua conta.', 'info');
   };
 
@@ -772,12 +754,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const u = requireVerifiedAuth();
     if (!u) return;
     try {
-      await updateProfile(u, { displayName: displayName.trim().slice(0, 100) || 'Leitor' });
-      await updateDoc(doc(db, 'users', u.uid), {
-        displayName: (displayName.trim() || 'Leitor').slice(0, 100),
-        bio: bio.trim().slice(0, 500),
-        updatedAt: serverTimestamp(),
-      });
+      const updated = updateLocalDisplayName(u.uid, displayName);
+      if (updated) setUser(updated);
+      await setDoc(
+        doc(db, 'users', u.uid),
+        {
+          uid: u.uid,
+          displayName: (displayName.trim() || 'Leitor').slice(0, 100),
+          photoURL: '',
+          bio: bio.trim().slice(0, 500),
+          role: publicProfile?.role || 'user',
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
       toast('Perfil atualizado com sucesso.', 'success');
     } catch (err) {
       logFirestoreError(err, OperationType.UPDATE, `users/${u.uid}`);
@@ -789,10 +779,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const u = requireVerifiedAuth();
     if (!u) return;
     try {
-      await deleteDoc(doc(db, 'users', u.uid, 'private', 'info'));
       await deleteDoc(doc(db, 'users', u.uid));
-      await deleteUser(u);
-      toast('Conta removida permanentemente.', 'info');
+      deleteLocalAccount(u.uid);
+      clearSignedInUser();
+      toast('Conta removida deste aparelho.', 'info');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Erro ao excluir conta.';
       toast(msg, 'error');

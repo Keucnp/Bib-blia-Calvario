@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { collection, getDocs, onSnapshot, query, where } from 'firebase/firestore';
+import { collection, getDocs, onSnapshot, query, where } from '../lib/localFirestore';
 import { Flag, Heart, MessageCircle, Plus, Send, ShieldBan, UserPlus, Users, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { db } from '../lib/firebase';

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { collection, deleteDoc, doc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from '../lib/localFirestore';
 import { Shield, Trash2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BIBLE_TRANSLATIONS } from '../data/bibleCatalog';
